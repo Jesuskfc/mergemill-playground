@@ -1,0 +1,36 @@
+version: 1
+models:
+  default: anthropic/claude-sonnet-5-5
+stages:
+  planner: {model: anthropic/claude-haiku-5-5, max_iterations: 6, max_output_tokens: 1500}
+  coder: {max_iterations: 15, max_output_tokens: 3000, temperature: 0.2}
+  tester: {max_retries: 2}
+  reviewer: {model: anthropic/claude-opus-5-5, max_iterations: 4, max_output_tokens: 2000}
+review: {mode: fix, max_fix_rounds: 1}
+reviewers:
+  - type: llm
+  - type: falsify
+    block_on: error
+    max_usd: 0.50
+budget:
+  currency: EUR
+  usd_to_currency: 0.92
+  max_per_run: 1.50
+  max_per_issue: 3.00
+  max_per_day: 6.00
+  on_unknown_price: fail
+  db_path: ~/.mergemill/spend.db
+pricing:
+  anthropic/claude-haiku-5-5: {input_per_mtok: 1.0, output_per_mtok: 5.0}
+  anthropic/claude-sonnet-5-5: {input_per_mtok: 3.0, output_per_mtok: 15.0}
+  anthropic/claude-opus-5-5: {input_per_mtok: 5.0, output_per_mtok: 25.0}
+tests:
+  commands: ["python -m pytest -q"]
+  timeout: 300
+workspace:
+  allow_write: ["src/**", "tests/**"]
+  deny: [".git/**", "factory.yaml", "falsify.toml", "**/.env"]
+  commands: ["python -m pytest"]
+  command_timeout: 120
+sandbox: {mode: host}
+github: {base_branch: main, branch_prefix: mergemill/, token_env: GITHUB_TOKEN, draft_pr: true}
