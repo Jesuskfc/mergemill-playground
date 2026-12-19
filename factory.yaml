@@ -12,6 +12,11 @@ reviewers:
   - type: falsify
     block_on: error
     max_usd: 0.50
+  # Proof gate (free): no sorry/axiom, Demo/Spec.lean untouched, lake build passes.
+  - type: command
+    name: verify
+    command: "mergemill-falsify verify --base {base} --head WORKTREE --out {sarif_dir} --sarif-name review.sarif"
+    block_on: error
 budget:
   currency: EUR
   usd_to_currency: 0.92
@@ -25,12 +30,12 @@ pricing:
   anthropic/claude-sonnet-5-5: {input_per_mtok: 3.0, output_per_mtok: 15.0}
   anthropic/claude-opus-5-5: {input_per_mtok: 5.0, output_per_mtok: 25.0}
 tests:
-  commands: ["python -m pytest -q"]
+  commands: ["python -m pytest -q", "lake build"]
   timeout: 300
 workspace:
-  allow_write: ["src/**", "tests/**"]
+  allow_write: ["src/**", "tests/**", "Demo/**"]
   deny: [".git/**", "factory.yaml", "falsify.toml", "**/.env"]
-  commands: ["python -m pytest"]
+  commands: ["python -m pytest", "lake build", "lake env lean"]
   command_timeout: 120
 sandbox: {mode: host}
 github: {base_branch: main, branch_prefix: mergemill/, token_env: GITHUB_TOKEN, draft_pr: true}
